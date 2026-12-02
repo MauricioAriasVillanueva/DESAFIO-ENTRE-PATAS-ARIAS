@@ -10,17 +10,29 @@ partial class Program
     static List<int> stocksProductos = new List<int>();
     static List<int> codigosProductosVentas = new List<int>();
 
-    // Lee un dato desde el teclado.
+    // Lee un dato desde el teclado y evita que quede vacio.
     static string LeerPetShop(string mensaje)
     {
-        Console.Write(mensaje);
-        string dato = Console.ReadLine();
-        if (dato == null)
-            dato = "";
+        string dato = "";
 
-        return dato.Trim();
+        while (dato == "")
+        {
+            Console.Write(mensaje);
+            dato = Console.ReadLine();
+
+            if (dato == null)
+                dato = "";
+
+            dato = dato.Trim();
+
+            if (dato == "")
+                Console.WriteLine("Datos vacios. Ingrese nuevamente.");
+        }
+
+        return dato;
     }
 
+    // Comprueba si el usuario desea continuar.
     static bool ConfirmarPetShop(string mensaje)
     {
         string respuesta = LeerPetShop(mensaje).ToUpper();
@@ -31,6 +43,7 @@ partial class Program
         return false;
     }
 
+    // Genera el siguiente codigo disponible.
     static int CodigoPetShop(List<int> codigos, int minimo)
     {
         int mayor = minimo;
