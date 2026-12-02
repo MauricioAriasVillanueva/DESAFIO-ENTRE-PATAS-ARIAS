@@ -10,14 +10,13 @@ partial class Program
     static List<int> stocksProductos = new List<int>();
     static List<int> codigosProductosVentas = new List<int>();
 
-    // Lee un dato desde el teclado y evita que quede vacio.
-    static string LeerPetShop(string mensaje)
+    // Lee un dato y vuelve a pedirlo si esta vacio.
+    static string LeerPetShop()
     {
         string dato = "";
 
         while (dato == "")
         {
-            Console.Write(mensaje);
             dato = Console.ReadLine();
 
             if (dato == null)
@@ -26,16 +25,17 @@ partial class Program
             dato = dato.Trim();
 
             if (dato == "")
-                Console.WriteLine("Datos vacios. Ingrese nuevamente.");
+                Console.WriteLine("Dato vacio. Ingrese nuevamente:");
         }
 
         return dato;
     }
 
-    // Comprueba si el usuario desea continuar.
-    static bool ConfirmarPetShop(string mensaje)
+    // Pregunta si el usuario desea continuar.
+    static bool ConfirmarPetShop()
     {
-        string respuesta = LeerPetShop(mensaje).ToUpper();
+        Console.Write("Desea continuar? (S/N): ");
+        string respuesta = LeerPetShop().ToUpper();
 
         if (respuesta == "S" || respuesta == "SI")
             return true;
@@ -43,7 +43,7 @@ partial class Program
         return false;
     }
 
-    // Genera el siguiente codigo disponible.
+    // Busca el codigo mayor y genera el siguiente.
     static int CodigoPetShop(List<int> codigos, int minimo)
     {
         int mayor = minimo;
@@ -54,12 +54,11 @@ partial class Program
                 mayor = codigos[i];
         }
 
-
         return mayor + 1;
     }
 
-    // Busca un codigo recorriendo la lista desde la primera posicion.
-    // Devuelve la posicion encontrada o -1 si no existe.
+    // Busca un codigo dentro de una lista.
+    // Devuelve su posicion o -1 si no existe.
     static int BuscarEnListaPetShop(List<int> lista, int codigo)
     {
         for (int i = 0; i < lista.Count; i++)
@@ -81,12 +80,14 @@ partial class Program
         return CodigoPetShop(codigosProductos, 4000);
     }
 
-    // Solicita el codigo y devuelve la posicion del producto.
+    // Solicita el codigo y busca el producto.
     static int SolicitarProducto()
     {
         int codigo;
 
-        if (!int.TryParse(LeerPetShop("Codigo de producto: "), out codigo) || codigo <= 0)
+        Console.Write("Codigo de producto: ");
+
+        if (!int.TryParse(LeerPetShop(), out codigo) || codigo <= 0)
         {
             Console.WriteLine("Codigo invalido.");
             return -1;
@@ -100,26 +101,27 @@ partial class Program
         return posicion;
     }
 
-    // Lee y valida los datos de un producto.
+    // Solicita y valida los datos de un producto.
     static bool LeerDatosProducto(out string nombre, out decimal precio, out int stock)
     {
-        nombre = LeerPetShop("Nombre del producto: ");
+        nombre = "";
         precio = 0;
         stock = 0;
 
-        if (nombre == "")
-        {
-            Console.WriteLine("El nombre es obligatorio.");
-            return false;
-        }
+        Console.Write("Nombre del producto: ");
+        nombre = LeerPetShop();
 
-        if (!decimal.TryParse(LeerPetShop("Precio: "), out precio) || precio <= 0)
+        Console.Write("Precio: ");
+
+        if (!decimal.TryParse(LeerPetShop(), out precio) || precio <= 0)
         {
             Console.WriteLine("Precio invalido. Debe ser mayor que cero.");
             return false;
         }
 
-        if (!int.TryParse(LeerPetShop("Stock: "), out stock) || stock < 0)
+        Console.Write("Stock: ");
+
+        if (!int.TryParse(LeerPetShop(), out stock) || stock < 0)
         {
             Console.WriteLine("El stock debe ser un entero no negativo.");
             return false;
@@ -150,12 +152,11 @@ partial class Program
 
         int codigo = SiguienteCodigoProducto();
 
-
         Console.WriteLine("Producto: " + nombre);
         Console.WriteLine("Precio: S/ " + precio);
         Console.WriteLine("Stock: " + stock);
 
-        if (!ConfirmarPetShop("Guardar producto? (S/N): "))
+        if (!ConfirmarPetShop())
         {
             Console.WriteLine("Registro cancelado.");
             return;
@@ -197,13 +198,8 @@ partial class Program
             return;
         }
 
-        string nombre = LeerPetShop("Nombre a buscar: ");
-
-        if (nombre == "")
-        {
-            Console.WriteLine("Ingrese un nombre.");
-            return;
-        }
+        Console.Write("Nombre a buscar: ");
+        string nombre = LeerPetShop();
 
         bool encontrado = false;
         string nombreMayuscula = nombre.ToUpper();
@@ -239,7 +235,7 @@ partial class Program
         if (!LeerDatosProducto(out nombre, out precio, out stock))
             return;
 
-        if (!ConfirmarPetShop("Confirmar modificacion? (S/N): "))
+        if (!ConfirmarPetShop())
         {
             Console.WriteLine("Modificacion cancelada.");
             return;
@@ -270,7 +266,7 @@ partial class Program
 
         MostrarDatosProducto(posicion);
 
-        if (!ConfirmarPetShop("Confirmar eliminacion? (S/N): "))
+        if (!ConfirmarPetShop())
         {
             Console.WriteLine("Eliminacion cancelada.");
             return;
@@ -311,7 +307,9 @@ partial class Program
 
         int cantidad;
 
-        if (!int.TryParse(LeerPetShop("Cantidad: "), out cantidad) || cantidad <= 0)
+        Console.Write("Cantidad: ");
+
+        if (!int.TryParse(LeerPetShop(), out cantidad) || cantidad <= 0)
         {
             Console.WriteLine("La cantidad debe ser mayor que cero.");
             return;
@@ -335,13 +333,15 @@ partial class Program
         Console.WriteLine("Nuevo stock: " + stocksProductos[posicion]);
     }
 
-    // Comprueba que los datos relacionados mantengan la misma cantidad de elementos.
+    // Comprueba que las listas tengan datos relacionados correctamente.
     static bool ValidarIntegridadListasProductos()
     {
         int cantidad = codigosProductos.Count;
         List<int> codigosRevisados = new List<int>();
 
-        if (nombresProductos.Count != cantidad || preciosProductos.Count != cantidad || stocksProductos.Count != cantidad)
+        if (nombresProductos.Count != cantidad ||
+            preciosProductos.Count != cantidad ||
+            stocksProductos.Count != cantidad)
             return false;
 
         for (int i = 0; i < cantidad; i++)
@@ -350,7 +350,9 @@ partial class Program
                 BuscarEnListaPetShop(codigosRevisados, codigosProductos[i]) != -1)
                 return false;
 
-            if (nombresProductos[i].Trim() == "" || preciosProductos[i] <= 0 || stocksProductos[i] < 0)
+            if (nombresProductos[i].Trim() == "" ||
+                preciosProductos[i] <= 0 ||
+                stocksProductos[i] < 0)
                 return false;
 
             codigosRevisados.Add(codigosProductos[i]);
